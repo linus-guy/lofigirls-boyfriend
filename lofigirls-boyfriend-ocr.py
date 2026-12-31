@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 import time
@@ -70,7 +71,9 @@ def ocr_frame(png_bytes):
     img = img.resize((img.width * UPSCALE, img.height * UPSCALE), Image.LANCZOS)
     img = ImageOps.autocontrast(img)
     text = pytesseract.image_to_string(img, lang="eng", config=TESSERACT_CONFIG)
-    return [ln.strip() for ln in text.splitlines() if ln.strip()]
+    noise = r"[|\\/\"'=_-]+"
+    lines = [re.sub(f"^{noise}|{noise}$", "", ln).strip() for ln in text.splitlines()]
+    return [ln for ln in lines if ln]
 
 
 def main():
@@ -82,8 +85,7 @@ def main():
                 lines = ocr_frame(png_bytes)
                 stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-                    for ln in lines:
-                        f.write(f"{ln}\n")
+                    f.write(" — ".join(lines))
                 print(stamp, " | ".join(lines) if lines else "(no text)")
         except Exception as exc:
             print(f"pipeline error: {exc}", file=sys.stderr)
