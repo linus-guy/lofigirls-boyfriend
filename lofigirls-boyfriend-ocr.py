@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent
 URL = "https://live.bilibili.com/27519423?live_from=84002&spm_id_from=333.337.0.0"
 QUALITY = "best"
 INTERVAL = 10
-REGION = None
+REGION = (70, 648, 225, 695)
 OUTPUT_FILE = BASE_DIR / "ocr_result.txt"
 TESSDATA_DIR = BASE_DIR / "tessdata"
 TESSERACT_CONFIG = f"--tessdata-dir {TESSDATA_DIR} --psm 6"
@@ -81,13 +81,10 @@ def main():
             for png_bytes in iter_frames(ffmpeg.stdout):
                 lines = ocr_frame(png_bytes)
                 stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                if lines:
-                    with open(OUTPUT_FILE, "a", encoding="utf-8") as f:
-                        for ln in lines:
-                            f.write(f"{stamp}\t{ln}\n")
-                    print(stamp, " | ".join(lines))
-                else:
-                    print(stamp, "(no text)")
+                with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+                    for ln in lines:
+                        f.write(f"{ln}\n")
+                print(stamp, " | ".join(lines) if lines else "(no text)")
         except Exception as exc:
             print(f"pipeline error: {exc}", file=sys.stderr)
         finally:
