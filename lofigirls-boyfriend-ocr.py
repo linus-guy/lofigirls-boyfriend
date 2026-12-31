@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent
 URL = "https://live.bilibili.com/27519423?live_from=84002&spm_id_from=333.337.0.0"
 QUALITY = "best"
 INTERVAL = 10
-REGION = (70, 648, 225, 695)
+REGION = (84, 655, 225, 692)
 OUTPUT_FILE = BASE_DIR / "ocr_result.txt"
 TESSDATA_DIR = BASE_DIR / "tessdata"
 TESSERACT_CONFIG = f"--tessdata-dir {TESSDATA_DIR} --psm 6"
